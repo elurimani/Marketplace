@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: paas-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: DATABASE_URL
+        fromDatabase: { name: paas-db, property: connectionString }
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: "*"          # change to https://YOUR-APP.vercel.app after deploying the frontend
+      - key: ADMIN_EMAIL
+        value: admin@paas.com
+      - key: ADMIN_PASSWORD
+        sync: false         # you type this in the Render dashboard
+      - key: SEED_DEMO
+        value: "true"       # set to false when you add your real shops
+databases:
+  - name: paas-db
+    plan: free
